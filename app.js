@@ -42,7 +42,7 @@ function draw() {
   gl.uniformMatrix4fv(U.M, false, MVP); gl.uniform1f(U.k, prog01()); gl.uniform1f(U.H, TALL); gl.uniform1f(U.fade, fade); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform1f(U.ghost, 0); gl.drawArrays(gl.TRIANGLES, 0, nV); if (age) { gl.depthMask(false); gl.uniform1f(U.ghost, 1); gl.drawArrays(gl.TRIANGLES, 0, nV); gl.depthMask(true); } loc.forEach(l => gl.disableVertexAttribArray(l));
 }
-const project = (c, z) => { if (!MVP) return [0, 0, -1]; const [x, y] = xy[c.i], m = MVP, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) / 2 * innerWidth, (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) / 2 * innerHeight, w]; };
+const project = (c, z) => { if (!MVP) return [0, 0, -1]; const [x, y] = xy[c.i], m = MVP, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) / 2 * $('#map').clientWidth, (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) / 2 * $('#map').clientHeight, w]; };
 const top_ = c => Math.pow(val(age, c), 2.3) * TALL;
 function pick(x, y) { let b = null, m = 16; for (const c of lived) { const [a, e, w] = project(c, top_(c)); if (w > 0) { const d = Math.hypot(a - x, e - y); if (d < m) { m = d; b = c; } } } return b; }
 let tags = [];
@@ -51,7 +51,7 @@ function setTags() {
   if (mode === 'city') GRID.districts.forEach((n, d) => { const g = lived.filter(c => c.d === d), w = g.reduce((s, c) => s + c.shop, 0), X = g.reduce((s, c) => s + c.x * c.shop, 0) / w, Y = g.reduce((s, c) => s + c.y * c.shop, 0) / w; add(n, g.reduce((a, c) => Math.hypot(c.x - X, c.y - Y) < Math.hypot(a.x - X, a.y - Y) ? c : a), ''); });
   else { spots(siteK).forEach((s, i) => add(i + 1, s.c, 'pin')); if (mine) add('你', mine, 'pin'); }
 }
-function loop() { requestAnimationFrame(loop); if (map) stepWalk(); if (!map || !gl) return; fade += (fadeTo - fade) * .09; if (performance.now() - t0 < 1300 || Math.abs(fade - fadeTo) > .005) map.render(); for (const [el, c] of tags) { const [x, y, w] = project(c, top_(c) + 500); el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; el.style.display = w > 0 && x > 480 ? '' : 'none'; } }
+function loop() { requestAnimationFrame(loop); if (map) stepWalk(); if (!map || !gl) return; fade += (fadeTo - fade) * .09; if (performance.now() - t0 < 1300 || Math.abs(fade - fadeTo) > .005) map.render(); for (const [el, c] of tags) { const [x, y, w] = project(c, top_(c) + 500); el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; el.style.display = w > 0 && (innerWidth < 900 || x > 480) ? '' : 'none'; } }
 
 /* ---------- 地图 ---------- */
 const VIEW = { center: [112.488, 37.822], zoom: 11.62, pitch: 61, rotation: 28 };
@@ -79,8 +79,9 @@ const put = o => { map.add(o); things.push(o); return o; }, line = (path, c, w, 
 const mark = (p, html, anchor, z = 160) => put(new AM.Marker({ position: p, anchor, content: html, zIndex: z }));
 const walk = async (a, b) => { const [s, d] = await ask(cb => new AM.Walking().search(a, b, cb)), r = s === 'complete' && d.routes && d.routes[0]; return r ? { m: r.distance, path: [a, ...r.steps.flatMap(q => q.path.map(l => [l.lng, l.lat]))] } : null; };
 const km2 = v => { const p = rays.map(r => cut(r.path, v * 900).at(-1)); return p.length > 2 ? AM.GeometryUtil.ringArea(p) / 1e6 : 0; };
+const aim = (p, ms) => innerWidth < 900 ? map.setZoomAndCenter(14.3, p, false, ms) : map.setZoomAndCenter(15.6, [p[0] - .0045, p[1] - .001], false, ms); // 让家落在没被面板挡住的位置
 async function go(pos, name) {
-  await ready; const id = ++run; map.remove(things); things = []; rays = []; area = areaY = null; addr = { pos, name: name || '', r: [], done: false }; setMode('addr'); if (!name) $('#q').value = ''; map.setZoomAndCenter(15.6, [pos[0] - .0045, pos[1] - .001], false, 1600); map.setPitch(52, false, 1600);
+  await ready; const id = ++run; map.remove(things); things = []; rays = []; area = areaY = null; addr = { pos, name: name || '', r: [], done: false }; setMode('addr'); if (!name) $('#q').value = ''; aim(pos, 1600); map.setPitch(52, false, 1600);
   mark(pos, HOUSE, 'bottom-center', 190); gran = null; panel();
   const [s, d] = await ask(cb => new AM.Geocoder({ radius: 500 }).getAddress(pos, cb)); if (id !== run) return; if (s === 'complete' && d.regeocode) { addr.city = d.regeocode.addressComponent.adcode; const a = d.regeocode.addressComponent; addr.name ||= safe([a.district, a.township, a.street, a.streetNumber].filter(x => typeof x === 'string').join('')) || safe(d.regeocode.formattedAddress); if (!name && $('#q')) $('#q').value = (typeof a.city === 'string' ? a.city : '') + addr.name; addr.q = $('#q') ? $('#q').value : ''; } panel();
   const job = [];
@@ -144,7 +145,7 @@ function setMode(m) {
   const was = mode; mode = m; $('#tip').hidden = true; $$('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); fadeTo = m === 'addr' ? 0 : 1; if (m !== 'addr') $('#panel').innerHTML = '';
   if (m === 'site') { age = 3; only = siteK; } else if (m === 'city' && was === 'site') only = -1; if (m !== 'addr') morph();
   if (map) map.setFeatures(m === 'addr' ? ['bg', 'road', 'building'] : ['bg', 'road', 'point']);
-  if (map && m !== 'addr') { if (addr && !addr.done) { run++; addr = null; map.remove(things); things = []; } things.forEach(t => t.hide()); map.setZoomAndCenter(VIEW.zoom, VIEW.center, false, 1500); map.setPitch(VIEW.pitch, false, 1500); map.setRotation(VIEW.rotation, false, 1500); } else if (map && addr && was !== 'addr') { things.forEach(t => t.show()); map.setZoomAndCenter(15.6, [addr.pos[0] - .0045, addr.pos[1] - .001], false, 1500); }
+  if (map && m !== 'addr') { if (addr && !addr.done) { run++; addr = null; map.remove(things); things = []; } things.forEach(t => t.hide()); innerWidth < 900 ? map.setZoomAndCenter(9.9, [112.54, 37.80], false, 1500) : map.setZoomAndCenter(VIEW.zoom, VIEW.center, false, 1500); map.setPitch(VIEW.pitch, false, 1500); map.setRotation(VIEW.rotation, false, 1500); } else if (map && addr && was !== 'addr') { things.forEach(t => t.show()); aim(addr.pos, 1500); }
   panel(); setTags(); key();
 }
 $('#face').innerHTML = GRAN; $$('#tabs button').forEach(b => b.onclick = () => setMode(b.dataset.m));
