@@ -168,8 +168,8 @@ function judge() {
   $('#list').innerHTML = [...found].sort((a, b) => a.k - b.k).map(r => {
     const n = NEED[r.k], t = r.m == null ? null : r.m / v / 60, out = t == null || t > MIN; if (!r.err) all++; if (!out) ok++;
     if (r.path) { let s = 0, cut = null, path = [r.path[0]]; const len = r.path.reduce((a, p, i) => i ? a + meters(r.path[i - 1], p) : 0, 0), lim = out ? far / r.m * len : Infinity; for (let i = 1; i < r.path.length; i++) { const a = r.path[i - 1], b = r.path[i], d = meters(a, b); if (s + d > lim) { const f = (lim - s) / d; cut = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; path.push(cut); break; } s += d; path.push(b); } r.go.setPath(path); r.halo.setPath(path); cut ? (r.halt.setPosition(cut), r.halt.show()) : r.halt.hide(); }
-    if (r.dot) { r.dot.setContent(`<div class="dot ${out ? 'far' : ''}" style="--c:${n.c}"></div>`); r.tip.setContent(`<div class="tip ${out ? 'far' : ''}" style="--c:${n.c}"><b>${n.k}</b> ${t == null ? '' : Math.round(t) + ' 分钟'}</div>`); }
-    return `<li class="${out ? 'far' : ''}"><b style="color:${n.c}">${n.k}</b><span title="${r.name || ''}">${r.none ? '3 公里内没有' : r.err ? '没查到路线' : r.name}</span><em style="font-style:normal">${t == null ? '' : Math.round(t) + ' 分钟'}</em></li>`;
+    if (r.dot) { r.dot.setContent(`<div class="dot ${out ? 'far' : ''}" style="--c:${n.c}"></div>`); r.tip.setContent(`<div class="tip ${out ? 'far' : ''}" style="--c:${n.c}"><b>${n.k}</b> ${t == null ? '' : Math.ceil(t) + ' 分钟'}</div>`); }
+    return `<li class="${out ? 'far' : ''}"><b style="color:${n.c}">${n.k}</b><span title="${r.name || ''}">${r.none ? '3 公里内没有' : r.err ? '没查到路线' : r.name}</span><em style="font-style:normal">${t == null ? '' : Math.ceil(t) + ' 分钟'}</em></li>`;
   }).join('');
   const who = AGE[Math.round(level)][0]; $('#verdict').innerHTML = found.length < 8 ? `正在问高德，从这里怎么走… ${found.length} / 8` : ok === all ? `${who}从这里出发，15 分钟内 <b>${ok}</b> 件事都走得到。` : `${who}从这里出发，15 分钟内走得到 <b>${ok}</b> 件，共 ${all} 件。圆圈是 15 分钟用完时，停在路上的地方。`;
 }
