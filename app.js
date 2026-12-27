@@ -79,7 +79,7 @@ const put = o => { map.add(o); things.push(o); return o; }, line = (path, c, w, 
 const mark = (p, html, anchor, z = 160) => put(new AM.Marker({ position: p, anchor, content: html, zIndex: z }));
 const walk = async (a, b) => { const [s, d] = await ask(cb => new AM.Walking().search(a, b, cb)), r = s === 'complete' && d.routes && d.routes[0]; return r ? { m: r.distance, path: [a, ...r.steps.flatMap(q => q.path.map(l => [l.lng, l.lat]))] } : null; };
 const km2 = v => { const p = rays.map(r => cut(r.path, v * 900).at(-1)); return p.length > 2 ? AM.GeometryUtil.ringArea(p) / 1e6 : 0; };
-const aim = (p, ms) => innerWidth < 900 ? map.setZoomAndCenter(14.3, p, false, ms) : map.setZoomAndCenter(15.6, [p[0] - .0045, p[1] - .001], false, ms); // 让家落在没被面板挡住的位置
+const aim = (p, ms) => innerWidth < 900 ? map.setZoomAndCenter(14.1, p, false, ms) : map.setZoomAndCenter(15.6, [p[0] - .0045, p[1] - .001], false, ms); // 让家落在没被面板挡住的位置
 async function go(pos, name) {
   await ready; const id = ++run; map.remove(things); things = []; rays = []; area = areaY = null; addr = { pos, name: name || '', r: [], done: false }; setMode('addr'); if (!name) $('#q').value = ''; aim(pos, 1600); map.setPitch(52, false, 1600);
   mark(pos, HOUSE, 'bottom-center', 190); gran = null; panel();
@@ -146,7 +146,7 @@ function setMode(m) {
   if (m === 'site') { age = 3; only = siteK; } else if (m === 'city' && was === 'site') only = -1; if (m !== 'addr') morph();
   if (map) map.setFeatures(m === 'addr' ? ['bg', 'road', 'building'] : ['bg', 'road', 'point']);
   if (map && m !== 'addr') { if (addr && !addr.done) { run++; addr = null; map.remove(things); things = []; } things.forEach(t => t.hide()); innerWidth < 900 ? map.setZoomAndCenter(9.9, [112.54, 37.80], false, 1500) : map.setZoomAndCenter(VIEW.zoom, VIEW.center, false, 1500); map.setPitch(VIEW.pitch, false, 1500); map.setRotation(VIEW.rotation, false, 1500); } else if (map && addr && was !== 'addr') { things.forEach(t => t.show()); aim(addr.pos, 1500); }
-  panel(); setTags(); key();
+  panel(); setTags(); key(); $('#panel').scrollTop = 0;
 }
 $('#face').innerHTML = GRAN; $$('#tabs button').forEach(b => b.onclick = () => setMode(b.dataset.m));
 from = cells.map(() => 0); to = cells.map(() => 0); fade = 0; morph(); setMode('addr'); $('#q').value = '太原桃园南路';
