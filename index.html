@@ -3,39 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>奶奶的城市</title>
+<title>奶奶的城市：走 15 分钟能到哪儿</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="gl" aria-label="太原，每个街坊画成一朵花"></canvas>
+<div id="map"></div>
 <div id="labels" aria-hidden="true"></div>
-<div id="street"><div id="map"></div></div>
-
-<section id="lede">
-  <h1>奶奶的城市</h1>
-  <p id="say"></p>
-</section>
-
-<section id="house" hidden>
-  <button id="back">回到全城</button>
-  <h2 id="home"></h2>
-  <p id="verdict"></p>
-  <ul id="list"></ul>
-</section>
-
-<nav id="tools">
-  <button id="tellBtn">播放</button>
-  <button id="mendBtn">如果只能建五座</button>
-  <form id="find"><input id="addr" placeholder="搜一个地址，任何城市" aria-label="搜索地址" autocomplete="off"></form>
-</nav>
-
-<section id="mend" hidden></section>
-
-<section id="base">
-  <div id="needs"></div>
-  <div id="line"><svg id="steps" aria-hidden="true"></svg><input type="range" id="age" min="0" max="4" step="0.005" value="0" aria-label="年纪"><div id="ages"></div></div>
-</section>
-<p id="source"></p>
+<aside>
+  <header><span id="face"></span><h1>奶奶的城市</h1></header>
+  <div id="panel"></div>
+  <nav id="tabs"><button data-m="addr">查一个地址</button><button data-m="city">看全太原</button><button data-m="site">该建在哪</button></nav>
+</aside>
+<div id="key"></div>
+<div id="tip" hidden></div>
+<section id="report"></section>
 <script src="config.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
